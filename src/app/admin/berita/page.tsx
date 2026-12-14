@@ -79,9 +79,26 @@ export default function AdminBeritaPage() {
   }, []);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
 
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const maxFileSize = 5 * 1024 * 1024; // 5 MB
+
+    if (!allowedTypes.includes(file.type)) {
+      alert('Format gambar tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.');
+      inputEl.value = '';
+      return;
+    }
+
+    if (file.size > maxFileSize) {
+      alert('Ukuran gambar melebihi batas maksimal 5 MB.');
+      inputEl.value = '';
+      return;
+    }
+
+    const previousImageUrl = formData.imageUrl;
     const previewUrl = URL.createObjectURL(file);
     setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
 
@@ -98,11 +115,15 @@ export default function AdminBeritaPage() {
       if (res.ok && result.url) {
         setFormData((prev) => ({ ...prev, imageUrl: result.url }));
       } else {
+        setFormData((prev) => ({ ...prev, imageUrl: previousImageUrl }));
         alert(result.error || 'Gagal mengunggah gambar');
       }
     } catch {
+      setFormData((prev) => ({ ...prev, imageUrl: previousImageUrl }));
       alert('Koneksi upload gambar gagal');
     } finally {
+      URL.revokeObjectURL(previewUrl);
+      inputEl.value = '';
       setUploadingImage(false);
     }
   };
@@ -153,6 +174,14 @@ export default function AdminBeritaPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadingImage) {
+      setStatusMessage('Tunggu hingga proses unggah gambar selesai.');
+      return;
+    }
+    if (formData.imageUrl.startsWith('blob:')) {
+      setStatusMessage('URL gambar belum valid. Silakan unggah ulang atau masukkan tautan gambar.');
+      return;
+    }
     setFormSubmitting(true);
     setStatusMessage(null);
 
@@ -442,7 +471,8 @@ export default function AdminBeritaPage() {
                         <span>Pilih Foto dari Komputer</span>
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          disabled={uploadingImage}
                           onChange={handleFileUpload}
                           className="hidden"
                         />

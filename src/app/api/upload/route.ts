@@ -56,17 +56,62 @@ export async function POST(request: Request) {
     // 4. Buat nama file acak yang aman (mencegah path traversal)
     const randomSuffix = crypto.randomUUID().slice(0, 12);
     const safeFilename = `${Date.now()}_${randomSuffix}${ext}`;
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
 
-    await fs.mkdir(uploadDir, { recursive: true });
-    
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+
+    const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
+
+    // 5. Simpan ke Supabase Storage jika konfigurasi tersedia (wajib untuk Vercel/production)
+    if (supabaseUrl && supabaseServiceKey) {
+      const encodedBucket = encodeURIComponent(supabaseBucket);
+      const encodedFile = encodeURIComponent(safeFilename);
+      const uploadEndpoint = `${supabaseUrl}/storage/v1/object/${encodedBucket}/${encodedFile}`;
+
+      const uploadRes = await fetch(uploadEndpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${supabaseServiceKey}`,
+          apikey: supabaseServiceKey,
+          'Content-Type': file.type,
+          'x-upsert': 'false',
+        },
+        body: buffer,
+      });
+
+      if (!uploadRes.ok) {
+        const errDetail = await uploadRes.text().catch(() => '');
+        console.error('Supabase Storage upload error:', uploadRes.status, errDetail);
+        return NextResponse.json(
+          { error: 'Gagal mengunggah berkas ke Supabase Storage. Pastikan bucket sudah dibuat.' },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        url: `${supabaseUrl}/storage/v1/object/public/${encodedBucket}/${encodedFile}`,
+      });
+    }
+
+    // 6. Cegah penulisan ke filesystem lokal jika berjalan di Vercel (read-only)
+    if (process.env.VERCEL) {
+      return NextResponse.json(
+        { error: 'Konfigurasi SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel.' },
+        { status: 500 }
+      );
+    }
+
+    // 7. Fallback penyimpanan lokal hanya untuk development di komputer lokal
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    await fs.mkdir(uploadDir, { recursive: true });
     await fs.writeFile(path.join(uploadDir, safeFilename), buffer);
 
-    return NextResponse.json({ 
-      success: true, 
-      url: '/uploads/' + safeFilename 
+    return NextResponse.json({
+      success: true,
+      url: '/uploads/' + safeFilename,
     });
   } catch (error) {
     console.error('Error uploading file:', error);
