@@ -70,14 +70,20 @@ export async function POST(request: Request) {
       const encodedFile = encodeURIComponent(safeFilename);
       const uploadEndpoint = `${supabaseUrl}/storage/v1/object/${encodedBucket}/${encodedFile}`;
 
+      const uploadHeaders: Record<string, string> = {
+        apikey: supabaseServiceKey,
+        'Content-Type': file.type,
+        'x-upsert': 'false',
+      };
+
+      // Key baru Supabase (sb_secret_...) bukan JWT, sehingga hanya memakai header apikey
+      if (!supabaseServiceKey.startsWith('sb_')) {
+        uploadHeaders.Authorization = `Bearer ${supabaseServiceKey}`;
+      }
+
       const uploadRes = await fetch(uploadEndpoint, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${supabaseServiceKey}`,
-          apikey: supabaseServiceKey,
-          'Content-Type': file.type,
-          'x-upsert': 'false',
-        },
+        headers: uploadHeaders,
         body: buffer,
       });
 
