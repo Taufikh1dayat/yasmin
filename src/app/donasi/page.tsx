@@ -4,12 +4,9 @@ import {
   ShieldCheck, 
   Building2, 
   QrCode, 
-  CheckCircle, 
   Users, 
-  Scale, 
   Home, 
-  PhoneCall,
-  Lock
+  PhoneCall
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -48,28 +45,18 @@ export default function DonationPage() {
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200/90">
             <Heart className="w-3.5 h-3.5 fill-amber-500 text-amber-600" />
-            <span>Solidaritas Kemanusiaan & Bantuan Hukum</span>
+            <span>Solidaritas Kemanusiaan & Pelindungan PMI</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
             Donasi Solidaritas Buruh Migran
           </h1>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Setiap rupiah donasi Anda menjadi energi nyata bagi pendampingan pro bono korban eksploitasi, perlindungan di rumah aman (safehouse), dan pemulangan darurat pekerja migran.
+            Setiap rupiah donasi Anda menjadi energi nyata bagi pendampingan korban eksploitasi, perlindungan di rumah aman (safehouse), dan pemulangan darurat pekerja migran.
           </p>
         </div>
 
-        {/* 3 Pilar Pemanfaatan Donasi */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <Scale className="w-6 h-6" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">Bantuan Hukum Pro Bono</h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Membiayai pendaftaran gugatan perdata, pendampingan sidang pidana TPPO, somasi hak upah, dan mediasi tanpa membebani biaya sepeser pun pada korban.
-            </p>
-          </div>
-
+        {/* 2 Pilar Pemanfaatan Donasi */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <Home className="w-6 h-6" />
@@ -187,66 +174,105 @@ export default function DonationPage() {
               Merchandise & Produk Komunitas Purna Migran
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Setiap pembelian produk karya buruh migran dan merchandise resmi YASMIN dialokasikan 100% untuk kas operasional bantuan hukum dan pendampingan korban TPPO.
+              Setiap pembelian produk karya buruh migran dan merchandise resmi YASMIN dialokasikan 100% untuk kas operasional pendampingan dan pemberdayaan komunitas migran.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
-              <div className="space-y-2">
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Karya Komunitas</span>
-                <h3 className="font-bold text-slate-900 text-base">Kopi Robusta Majenang</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Kopi petik merah organik hasil budidaya kelompok tani purna buruh migran di Kecamatan Majenang, Cilacap (250gr).
-                </p>
-                <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 45.000</div>
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col justify-between group hover:shadow-md transition-all">
+              <div>
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 relative">
+                  <img
+                    src="/images/merchandise/kopi-majenang.jpg"
+                    alt="Kopi Robusta Majenang"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100/95 text-amber-900 shadow-sm">
+                    Karya Komunitas
+                  </span>
+                </div>
+                <div className="p-5 pb-3 space-y-2">
+                  <h3 className="font-bold text-slate-900 text-base">Kopi Robusta Majenang</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Kopi petik merah organik hasil budidaya kelompok tani purna buruh migran di Kecamatan Majenang, Cilacap (250gr).
+                  </p>
+                  <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 45.000</div>
+                </div>
               </div>
-              <a
-                href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kopi%20Robusta%20Purna%20Migran%20Majenang"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
-              >
-                Pesan via WhatsApp
-              </a>
+              <div className="px-5 pb-5">
+                <a
+                  href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kopi%20Robusta%20Purna%20Migran%20Majenang"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
+                >
+                  Pesan via WhatsApp
+                </a>
+              </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
-              <div className="space-y-2">
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-brand-blue-800">Merchandise Resmi</span>
-                <h3 className="font-bold text-slate-900 text-base">Kaos Solidaritas Hak Buruh Migran</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Kaos katun combed 24s premium bertema kampanye kedaulatan dan perlindungan pekerja migran Indonesia.
-                </p>
-                <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 95.000</div>
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col justify-between group hover:shadow-md transition-all">
+              <div>
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 relative">
+                  <img
+                    src="/images/merchandise/kaos-solidaritas.jpg"
+                    alt="Kaos Solidaritas Hak Buruh Migran"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100/95 text-brand-blue-900 shadow-sm">
+                    Merchandise Resmi
+                  </span>
+                </div>
+                <div className="p-5 pb-3 space-y-2">
+                  <h3 className="font-bold text-slate-900 text-base">Kaos Solidaritas Hak Buruh Migran</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Kaos katun combed 24s premium bertema kampanye kedaulatan dan perlindungan pekerja migran Indonesia.
+                  </p>
+                  <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 95.000</div>
+                </div>
               </div>
-              <a
-                href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kaos%20Solidaritas%20Hak%20Buruh%20Migran"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
-              >
-                Pesan via WhatsApp
-              </a>
+              <div className="px-5 pb-5">
+                <a
+                  href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kaos%20Solidaritas%20Hak%20Buruh%20Migran"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
+                >
+                  Pesan via WhatsApp
+                </a>
+              </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
-              <div className="space-y-2">
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">Merchandise Resmi</span>
-                <h3 className="font-bold text-slate-900 text-base">Tote Bag Kanvas Pelindungan PMI</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Tas jinjing kanvas tebal ramah lingkungan dengan kutipan pesan advokasi YASMIN.
-                </p>
-                <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 50.000</div>
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col justify-between group hover:shadow-md transition-all">
+              <div>
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 relative">
+                  <img
+                    src="/images/merchandise/totebag-yasmin.jpg"
+                    alt="Tote Bag Kanvas Pelindungan PMI"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-100/95 text-teal-900 shadow-sm">
+                    Merchandise Resmi
+                  </span>
+                </div>
+                <div className="p-5 pb-3 space-y-2">
+                  <h3 className="font-bold text-slate-900 text-base">Tote Bag Kanvas Pelindungan PMI</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Tas jinjing kanvas tebal ramah lingkungan dengan kutipan pesan advokasi YASMIN.
+                  </p>
+                  <div className="text-base font-extrabold text-emerald-800 pt-1">Rp 50.000</div>
+                </div>
               </div>
-              <a
-                href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Tote%20Bag%20Kanvas%20Solidaritas"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
-              >
-                Pesan via WhatsApp
-              </a>
+              <div className="px-5 pb-5">
+                <a
+                  href="https://wa.me/6281198765431?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Tote%20Bag%20Kanvas%20Solidaritas"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center block transition-colors"
+                >
+                  Pesan via WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         </div>

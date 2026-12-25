@@ -103,21 +103,39 @@ export default function PublicationSection({ publications = DEFAULT_PUBLICATIONS
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [search, setSearch] = useState('');
 
-  const categories = ['Semua', 'Laporan Tahunan', 'Kertas Kebijakan', 'Panduan Advokasi', 'Riset & Studi', 'Amicus Curiae'];
+  const categoryOptions = [
+    { key: 'Semua', label: 'Semua' },
+    { key: 'Riset & Studi', label: 'Hasil Kajian & Riset' },
+    { key: 'Kertas Kebijakan', label: 'Policy Paper (Kertas Kebijakan)' },
+    { key: 'Laporan Tahunan', label: 'Laporan Tahunan (CATAHU)' },
+    { key: 'Panduan Advokasi', label: 'Panduan Advokasi' },
+    { key: 'Amicus Curiae', label: 'Amicus Curiae' },
+  ];
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const cat = params.get('category') || params.get('cat');
       if (cat) {
-        const found = categories.find((c) => c.toLowerCase() === cat.toLowerCase());
-        if (found) setSelectedCategory(found);
+        const lower = cat.toLowerCase();
+        if (lower.includes('policy')) {
+          setSelectedCategory('Kertas Kebijakan');
+        } else if (lower.includes('kajian')) {
+          setSelectedCategory('Riset & Studi');
+        } else {
+          const found = categoryOptions.find((c) => c.key.toLowerCase() === lower);
+          if (found) setSelectedCategory(found.key);
+        }
       }
     }
   }, []);
 
   const filtered = publications.filter((p) => {
-    const matchesCat = selectedCategory === 'Semua' || p.category === selectedCategory;
+    const matchesCat =
+      selectedCategory === 'Semua' ||
+      p.category === selectedCategory ||
+      (selectedCategory === 'Kertas Kebijakan' && p.category.toLowerCase().includes('policy')) ||
+      (selectedCategory === 'Riset & Studi' && p.category.toLowerCase().includes('kajian'));
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.description.toLowerCase().includes(search.toLowerCase());
@@ -132,13 +150,13 @@ export default function PublicationSection({ publications = DEFAULT_PUBLICATIONS
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-brand-blue-800 text-xs font-bold border border-blue-200 mb-3">
               <BookOpen className="w-3.5 h-3.5 text-brand-blue-700" />
-              <span>Pusat Data & Kajian Migrasi</span>
+              <span>Pusat Hasil Kajian & Policy Paper</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Publikasi, Riset & Kertas Kebijakan
+              Hasil Kajian, Policy Paper & Publikasi
             </h2>
             <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
-              Akses publik terbuka terhadap laporan tahunan, amicus curiae, dan panduan hukum ketenagakerjaan migran untuk advokasi berbasis data yang transparan.
+              Akses publik terbuka terhadap hasil kajian migrasi, policy paper (kertas kebijakan), laporan tahunan, dan panduan hukum ketenagakerjaan bagi pekerja migran.
             </p>
           </div>
 
@@ -154,17 +172,17 @@ export default function PublicationSection({ publications = DEFAULT_PUBLICATIONS
         {/* Filter Categories & Search Bar */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-100">
           <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-2 lg:pb-0">
-            {categories.map((cat) => (
+            {categoryOptions.map((cat) => (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                key={cat.key}
+                onClick={() => setSelectedCategory(cat.key)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                  selectedCategory === cat
+                  selectedCategory === cat.key
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {cat}
+                {cat.label}
               </button>
             ))}
           </div>

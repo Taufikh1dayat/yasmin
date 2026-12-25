@@ -47,16 +47,16 @@ const navItems: NavItem[] = [
   {
     name: 'Publikasi',
     children: [
+      { name: 'Hasil Kajian & Riset', href: '/publikasi?category=Riset%20%26%20Studi' },
+      { name: 'Policy Paper (Kertas Kebijakan)', href: '/publikasi?category=Kertas%20Kebijakan' },
       { name: 'Laporan Tahunan / CATAHU', href: '/publikasi?category=Laporan%20Tahunan' },
-      { name: 'Kertas Kebijakan', href: '/publikasi?category=Kertas%20Kebijakan' },
       { name: 'Panduan Advokasi', href: '/publikasi?category=Panduan%20Advokasi' },
-      { name: 'Riset & Studi', href: '/publikasi?category=Riset%20%26%20Studi' },
     ],
   },
   {
     name: 'Kerja Kami',
     children: [
-      { name: 'Bantuan Hukum & Litigasi', href: '/#mandat-advokasi' },
+      { name: 'Riset & Kajian Kebijakan', href: '/#publikasi' },
       { name: 'Posko Wilayah', href: '/#posko-wilayah' },
       { name: 'Pengorganisasian Desa', href: '/profil#paralegal' },
     ],
@@ -64,9 +64,9 @@ const navItems: NavItem[] = [
   {
     name: 'Informasi',
     children: [
-      { name: 'Warta & Siaran Pers', href: '/#berita-terupdate' },
-      { name: 'Catatan Kasus', href: '/#berita-terupdate' },
-      { name: 'Kabar Kebijakan', href: '/publikasi' },
+      { name: 'Press Rilis (Siaran Pers)', href: '/#berita-terupdate' },
+      { name: 'Warta Berita & Advokasi', href: '/#berita-terupdate' },
+      { name: 'Policy Paper & Kajian', href: '/publikasi' },
     ],
   },
   { 

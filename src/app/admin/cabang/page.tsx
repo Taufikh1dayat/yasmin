@@ -222,7 +222,7 @@ export default function AdminCabangPage() {
             <span>Manajemen Kantor & Posko Helpdesk</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Fase 4: Kelola 11 Posko Bantuan Hukum Daerah, koordinat GPS peta interaktif, status siaga, dan kontak darurat.
+            Kelola Posko Wilayah YASMIN, koordinat peta interaktif, status siaga, dan kontak darurat.
           </p>
         </div>
 

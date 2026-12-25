@@ -57,22 +57,40 @@ model Article {
 }
 
 model Complaint {
-  id              String   @id @default(cuid())
-  ticketCode      String   @unique // Contoh: YSM-2026-XXXX
-  complainantName String
-  isAnonymous     Boolean  @default(false)
-  contact         String   // Nomor WhatsApp aktif
-  email           String?
-  workerLocation  String   // Negara penempatan atau daerah asal (cth: Malaysia, Taiwan, Arab Saudi, NTB, Jatim)
-  category        String   // Gaji Tidak Dibayar, Kekerasan/Penyiksaan, Penipuan/TPPO, Dokumen Ditahan, Pemulangan, dll.
-  chronology      String
-  evidenceUrl     String?
-  status          String   @default("MENUNGGU_VERIFIKASI") // MENUNGGU_VERIFIKASI, SEDANG_DITANGANI, MEDIASI_HUKUM, SELESAI
-  adminNotes      String?
-  branchId        String?
-  branch          Branch?  @relation(fields: [branchId], references: [id])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default(cuid())
+  ticketCode       String   @unique // Contoh: YSM-2026-XXXX
+  // Identitas Pelapor
+  complainantName  String
+  isAnonymous      Boolean  @default(false)
+  reporterNik      String?
+  reporterAddress  String?
+  contact          String   // Nomor WhatsApp / Kontak aktif pelapor
+  reporterRelation String?  // Hubungan pelapor dengan korban
+  ktpUrl           String?  // Dokumen pendukung pelapor: Foto KTP
+  kkUrl            String?  // Dokumen pendukung pelapor: Foto KK
+  email            String?
+  // Identitas Korban
+  victimName       String?
+  victimPassportNo String?
+  victimContact    String?
+  workerLocation   String   // Negara penempatan
+  employerName     String?
+  employerContact  String?
+  workAddress      String?
+  // Permasalahan & Dokumen Korban
+  category         String   // Ringkasan permasalahan (gabungan jika permasalahan ganda)
+  problems         String?  // JSON array permasalahan yang dicentang
+  chronology       String
+  evidenceUrl      String?
+  passportUrl      String?  // Dokumen pendukung korban: Foto Paspor
+  contractUrl      String?  // Dokumen pendukung korban: Foto Kontrak Kerja
+  arcIdUrl         String?  // Dokumen pendukung korban: ID Card / ARC
+  status           String   @default("MENUNGGU_VERIFIKASI") // MENUNGGU_VERIFIKASI, SEDANG_DITANGANI, MEDIASI_HUKUM, SELESAI
+  adminNotes       String?
+  branchId         String?
+  branch           Branch?  @relation(fields: [branchId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model User {

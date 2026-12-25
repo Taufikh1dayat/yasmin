@@ -36,18 +36,47 @@ interface Complaint {
   ticketCode: string;
   complainantName: string;
   isAnonymous: boolean;
+  reporterNik: string | null;
+  reporterAddress: string | null;
   contact: string;
+  reporterRelation: string | null;
+  ktpUrl: string | null;
+  kkUrl: string | null;
   email: string | null;
+  victimName: string | null;
+  victimPassportNo: string | null;
+  victimContact: string | null;
   workerLocation: string;
+  employerName: string | null;
+  employerContact: string | null;
+  workAddress: string | null;
   category: string;
+  problems: string | null;
   chronology: string;
   evidenceUrl: string | null;
+  passportUrl: string | null;
+  contractUrl: string | null;
+  arcIdUrl: string | null;
   status: string;
   adminNotes: string | null;
   branchId: string | null;
   branch?: Branch | null;
   createdAt: string;
   updatedAt: string;
+}
+
+function parseProblems(problemsJson?: string | null, fallbackCategory?: string): string[] {
+  if (problemsJson) {
+    try {
+      const parsed = JSON.parse(problemsJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.filter((item): item is string => typeof item === 'string');
+      }
+    } catch {
+      // Abaikan jika bukan JSON
+    }
+  }
+  return fallbackCategory ? [fallbackCategory] : [];
 }
 
 const STATUS_OPTIONS = [
@@ -188,14 +217,41 @@ export default function AdminPengaduanPage() {
       return;
     }
 
-    const headers = ['Kode Tiket', 'Nama Pelapor', 'Kontak WhatsApp', 'Email', 'Lokasi Kerja', 'Kategori Kasus', 'Status', 'Posko Wilayah', 'Catatan Advokasi', 'Tanggal Masuk'];
+    const headers = [
+      'Kode Tiket',
+      'Nama Pelapor',
+      'NIK Pelapor',
+      'Hubungan dengan Korban',
+      'Kontak Pelapor',
+      'Alamat Pelapor',
+      'Nama Korban',
+      'No. Paspor',
+      'Kontak Korban',
+      'Negara Penempatan',
+      'Nama Majikan',
+      'Kontak Majikan',
+      'Alamat Kerja',
+      'Permasalahan',
+      'Status',
+      'Posko Wilayah',
+      'Catatan Advokasi',
+      'Tanggal Masuk',
+    ];
     const rows = filtered.map((c) => [
       `"${c.ticketCode}"`,
       `"${c.complainantName}"`,
+      `"${c.reporterNik || '-'}"`,
+      `"${c.reporterRelation || '-'}"`,
       `"${c.contact}"`,
-      `"${c.email || '-'}"`,
+      `"${(c.reporterAddress || '-').replace(/"/g, '""')}"`,
+      `"${c.victimName || '-'}"`,
+      `"${c.victimPassportNo || '-'}"`,
+      `"${c.victimContact || '-'}"`,
       `"${c.workerLocation}"`,
-      `"${c.category}"`,
+      `"${c.employerName || '-'}"`,
+      `"${c.employerContact || '-'}"`,
+      `"${(c.workAddress || '-').replace(/"/g, '""')}"`,
+      `"${parseProblems(c.problems, c.category).join('; ').replace(/"/g, '""')}"`,
       `"${c.status}"`,
       `"${c.branch?.name || 'Sekretariat Pusat'}"`,
       `"${(c.adminNotes || '').replace(/"/g, '""')}"`,
@@ -221,7 +277,7 @@ export default function AdminPengaduanPage() {
             Manajemen Berkas & Pengaduan Kasus
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Fase 3: Pantau laporan pengaduan masuk, ubah status penanganan hukum, dan disposisikan ke posko wilayah.
+            Pantau laporan pengaduan masuk, periksa dokumen pelapor dan korban, ubah status penanganan, dan disposisikan ke posko wilayah.
           </p>
         </div>
 
@@ -427,34 +483,162 @@ export default function AdminPengaduanPage() {
               </div>
             )}
 
-            {/* Identitas Kasus & Pelapor */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-              <div>
-                <span className="text-slate-400 block">Nama Pelapor:</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedComplaint.complainantName}</span>
+            {/* Identitas Pelapor */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-3">
+              <div className="font-extrabold text-slate-900 uppercase tracking-wider text-[11px] border-b border-slate-200 pb-2">
+                1. Identitas Pelapor
               </div>
-              <div>
-                <span className="text-slate-400 block">Nomor WhatsApp Pelapor:</span>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="font-bold text-slate-900">{selectedComplaint.contact}</span>
-                  <a
-                    href={`https://wa.me/${selectedComplaint.contact.replace(/^0/, '62').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Halo ${selectedComplaint.complainantName}, kami dari Tim Bantuan Hukum YASMIN terkait pengaduan dengan kode tiket ${selectedComplaint.ticketCode}.`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
-                  >
-                    <span>Hubungi WA</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="text-slate-400 block">Nama Pelapor:</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedComplaint.complainantName}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">NIK Pelapor:</span>
+                  <span className="font-mono font-bold text-slate-900">{selectedComplaint.reporterNik || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Nomor WhatsApp / Kontak Pelapor:</span>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="font-bold text-slate-900">{selectedComplaint.contact}</span>
+                    <a
+                      href={`https://wa.me/${selectedComplaint.contact.replace(/^0/, '62').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Halo ${selectedComplaint.complainantName}, kami dari Tim Pendamping YASMIN terkait pengaduan dengan kode tiket ${selectedComplaint.ticketCode}.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                    >
+                      <span>Hubungi WA</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Hubungan dengan Korban:</span>
+                  <span className="font-bold text-slate-900">{selectedComplaint.reporterRelation || '-'}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-slate-400 block">Alamat Pelapor:</span>
+                  <span className="font-semibold text-slate-800">{selectedComplaint.reporterAddress || '-'}</span>
                 </div>
               </div>
-              <div>
-                <span className="text-slate-400 block">Kategori Masalah:</span>
-                <span className="font-bold text-slate-900">{selectedComplaint.category}</span>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {selectedComplaint.ktpUrl ? (
+                  <a
+                    href={selectedComplaint.ktpUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold text-[11px] hover:bg-emerald-50"
+                  >
+                    <span>Lihat Foto KTP</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px]">Foto KTP: Tidak ada</span>
+                )}
+                {selectedComplaint.kkUrl ? (
+                  <a
+                    href={selectedComplaint.kkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold text-[11px] hover:bg-emerald-50"
+                  >
+                    <span>Lihat Foto KK</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px]">Foto KK: Tidak ada</span>
+                )}
               </div>
-              <div>
-                <span className="text-slate-400 block">Lokasi PMI / Penempatan:</span>
-                <span className="font-bold text-slate-900">{selectedComplaint.workerLocation}</span>
+            </div>
+
+            {/* Identitas Korban & Permasalahan */}
+            <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-200/80 text-xs space-y-3">
+              <div className="font-extrabold text-brand-blue-950 uppercase tracking-wider text-[11px] border-b border-blue-200/70 pb-2">
+                2. Identitas Korban & Permasalahan
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="text-slate-400 block">Nama Lengkap Korban:</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedComplaint.victimName || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">No. Paspor Korban:</span>
+                  <span className="font-mono font-bold text-slate-900">{selectedComplaint.victimPassportNo || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">No. Kontak Korban:</span>
+                  <span className="font-bold text-slate-900">{selectedComplaint.victimContact || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Negara Penempatan:</span>
+                  <span className="font-bold text-slate-900">{selectedComplaint.workerLocation}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Nama Majikan / Agen:</span>
+                  <span className="font-bold text-slate-900">{selectedComplaint.employerName || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">No. Kontak Majikan:</span>
+                  <span className="font-bold text-slate-900">{selectedComplaint.employerContact || '-'}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-slate-400 block">Alamat Tempat Kerja:</span>
+                  <span className="font-semibold text-slate-800">{selectedComplaint.workAddress || '-'}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-slate-400 block mb-1">Permasalahan yang Dihadapi:</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {parseProblems(selectedComplaint.problems, selectedComplaint.category).map((prob) => (
+                      <span
+                        key={prob}
+                        className="px-2.5 py-1 rounded-md bg-white border border-blue-200 text-brand-blue-900 font-bold text-[11px]"
+                      >
+                        {prob}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {selectedComplaint.passportUrl ? (
+                  <a
+                    href={selectedComplaint.passportUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-brand-blue-900 font-bold text-[11px] hover:bg-blue-50"
+                  >
+                    <span>Lihat Foto Paspor</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px]">Foto Paspor: Tidak ada</span>
+                )}
+                {selectedComplaint.contractUrl ? (
+                  <a
+                    href={selectedComplaint.contractUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-brand-blue-900 font-bold text-[11px] hover:bg-blue-50"
+                  >
+                    <span>Lihat Kontrak Kerja</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px]">Kontrak Kerja: Tidak ada</span>
+                )}
+                {selectedComplaint.arcIdUrl ? (
+                  <a
+                    href={selectedComplaint.arcIdUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-brand-blue-900 font-bold text-[11px] hover:bg-blue-50"
+                  >
+                    <span>Lihat ID Card / ARC</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px]">ID Card / ARC: Tidak ada</span>
+                )}
               </div>
             </div>
 

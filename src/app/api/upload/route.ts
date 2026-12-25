@@ -3,20 +3,15 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 import { getCurrentAdminSession } from '@/lib/auth';
+import { validateUploadedFile } from '@/lib/fileValidation';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 Megabytes
 
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  'application/pdf',
-]);
-
-const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf']);
+function isValidHttpUrl(url: string): boolean {
+  return url.startsWith('https://') || url.startsWith('http://');
+}
 
 export async function POST(request: Request) {
   try {
@@ -37,42 +32,41 @@ export async function POST(request: Request) {
     }
 
     // 2. Validasi ukuran file
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: 'Ukuran file melebihi batas maksimal yang diizinkan (maksimal 5 MB).' },
+        { error: 'Ukuran file harus antara 1 byte hingga maksimal 5 MB.' },
         { status: 400 }
       );
     }
 
-    // 3. Validasi ekstensi dan MIME type
-    const ext = path.extname(file.name).toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(ext) || !ALLOWED_MIME_TYPES.has(file.type)) {
-      return NextResponse.json(
-        { error: 'Format berkas tidak diizinkan. Hanya mendukung berkas gambar (JPG, PNG, WEBP, GIF) dan dokumen PDF.' },
-        { status: 400 }
-      );
+    // 3. Baca buffer & validasi ekstensi, MIME type, dan magic bytes
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    const validation = validateUploadedFile(file.name, file.type, buffer);
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
     }
+
+    const { ext: canonicalExt, mimeType: canonicalMime } = validation.info;
 
     // 4. Buat nama file acak yang aman (mencegah path traversal)
     const randomSuffix = crypto.randomUUID().slice(0, 12);
-    const safeFilename = `${Date.now()}_${randomSuffix}${ext}`;
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const safeFilename = `${Date.now()}_${randomSuffix}${canonicalExt}`;
 
     const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
 
     // 5. Simpan ke Supabase Storage jika konfigurasi tersedia (wajib untuk Vercel/production)
-    if (supabaseUrl && supabaseServiceKey) {
+    if (supabaseUrl && isValidHttpUrl(supabaseUrl) && supabaseServiceKey) {
       const encodedBucket = encodeURIComponent(supabaseBucket);
       const encodedFile = encodeURIComponent(safeFilename);
       const uploadEndpoint = `${supabaseUrl}/storage/v1/object/${encodedBucket}/${encodedFile}`;
 
       const uploadHeaders: Record<string, string> = {
         apikey: supabaseServiceKey,
-        'Content-Type': file.type,
+        'Content-Type': canonicalMime,
         'x-upsert': 'false',
       };
 

@@ -24,7 +24,7 @@ const PRESET_AMOUNTS = [
   { label: 'Rp 25.000', value: 25000, desc: 'Transport pendampingan kasus' },
   { label: 'Rp 50.000', value: 50000, desc: 'Bantuan logistik awal PMI' },
   { label: 'Rp 100.000', value: 100000, desc: 'Pemeriksaan medis & trauma' },
-  { label: 'Rp 250.000', value: 250000, desc: 'Bantuan hukum & somasi pro bono' },
+  { label: 'Rp 250.000', value: 250000, desc: 'Pendampingan kasus & somasi' },
   { label: 'Rp 500.000', value: 500000, desc: 'Operasional safehouse 3 hari' },
 ];
 
@@ -119,7 +119,7 @@ export default function DonationModal({ isOpen, onClose }: DonationModalProps) {
               Donasi Solidaritas Pekerja Migran
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-              Dukungan Anda membiayai bantuan hukum pro bono, pemulihan darurat korban TPPO, dan operasional rumah aman YASMIN di berbagai titik perbatasan.
+              Dukungan Anda membiayai pendampingan kasus, pemulihan darurat korban TPPO, dan operasional rumah aman YASMIN di berbagai titik perbatasan.
             </p>
           </div>
           <button
@@ -308,15 +308,22 @@ export default function DonationModal({ isOpen, onClose }: DonationModalProps) {
             {activeTab === 'merchandise' && (
               <div className="space-y-3">
                 <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-xs text-amber-900 leading-relaxed">
-                  <strong>Dukungan Merchandise:</strong> 100% hasil penjualan produk karya komunitas purna migran dan merchandise resmi YASMIN dialokasikan untuk membiayai operasional bantuan hukum dan pendampingan buruh migran.
+                  <strong>Dukungan Merchandise:</strong> 100% hasil penjualan produk karya komunitas purna migran dan merchandise resmi YASMIN dialokasikan untuk membiayai operasional pendampingan dan pemberdayaan buruh migran.
                 </div>
 
                 <div className="space-y-2.5">
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">Kopi Robusta Komunitas Purna Migran Majenang</h4>
-                      <p className="text-[10px] text-slate-500">Kopi petik merah hasil budidaya kelompok tani purna migran Cilacap (250gr)</p>
-                      <span className="text-xs font-extrabold text-emerald-800">Rp 45.000</span>
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src="/images/merchandise/kopi-majenang.jpg"
+                        alt="Kopi Robusta Majenang"
+                        className="w-16 h-16 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-slate-900">Kopi Robusta Komunitas Purna Migran Majenang</h4>
+                        <p className="text-[10px] text-slate-500">Kopi petik merah hasil budidaya kelompok tani purna migran Cilacap (250gr)</p>
+                        <span className="text-xs font-extrabold text-emerald-800">Rp 45.000</span>
+                      </div>
                     </div>
                     <a
                       href={`https://wa.me/${settings.whatsapp}?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kopi%20Robusta%20Purna%20Migran%20Majenang`}
@@ -328,11 +335,18 @@ export default function DonationModal({ isOpen, onClose }: DonationModalProps) {
                     </a>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">Kaos Solidaritas Hak & Kedaulatan Buruh Migran</h4>
-                      <p className="text-[10px] text-slate-500">Cotton combed 24s premium dengan pesan advokasi YASMIN</p>
-                      <span className="text-xs font-extrabold text-emerald-800">Rp 95.000</span>
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src="/images/merchandise/kaos-solidaritas.jpg"
+                        alt="Kaos Solidaritas Hak Buruh Migran"
+                        className="w-16 h-16 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-slate-900">Kaos Solidaritas Hak & Kedaulatan Buruh Migran</h4>
+                        <p className="text-[10px] text-slate-500">Cotton combed 24s premium dengan pesan advokasi YASMIN</p>
+                        <span className="text-xs font-extrabold text-emerald-800">Rp 95.000</span>
+                      </div>
                     </div>
                     <a
                       href={`https://wa.me/${settings.whatsapp}?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Kaos%20Solidaritas%20Hak%20Buruh%20Migran`}
@@ -344,11 +358,18 @@ export default function DonationModal({ isOpen, onClose }: DonationModalProps) {
                     </a>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">Tote Bag Kanvas Kampanye Pelindungan PMI</h4>
-                      <p className="text-[10px] text-slate-500">Tas kanvas ramah lingkungan bertema perlindungan dan kedaulatan migran</p>
-                      <span className="text-xs font-extrabold text-emerald-800">Rp 50.000</span>
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src="/images/merchandise/totebag-yasmin.jpg"
+                        alt="Tote Bag Kanvas Pelindungan PMI"
+                        className="w-16 h-16 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-slate-900">Tote Bag Kanvas Kampanye Pelindungan PMI</h4>
+                        <p className="text-[10px] text-slate-500">Tas kanvas ramah lingkungan bertema perlindungan dan kedaulatan migran</p>
+                        <span className="text-xs font-extrabold text-emerald-800">Rp 50.000</span>
+                      </div>
                     </div>
                     <a
                       href={`https://wa.me/${settings.whatsapp}?text=Halo%20YASMIN,%20saya%20ingin%20memesan%20Tote%20Bag%20Kanvas%20Solidaritas`}

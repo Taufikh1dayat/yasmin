@@ -5,7 +5,7 @@ import InteractiveMap from '@/components/InteractiveMap';
 import PublicationSection from '@/components/PublicationSection';
 import ComplaintSection from '@/components/ComplaintSection';
 import ArticlesSection from '@/components/ArticlesSection';
-import { Scale, BookOpen, Users, ShieldCheck, HeartHandshake, FileSearch, ArrowRight, GraduationCap, Megaphone } from 'lucide-react';
+import { Scale, BookOpen, FileText, FileSearch, ArrowRight, GraduationCap, Megaphone, Newspaper } from 'lucide-react';
 import Link from 'next/link';
 
 export const revalidate = 0; // Dynamic data
@@ -29,7 +29,7 @@ export default async function HomePage() {
 
     articles = await prisma.article.findMany({
       orderBy: { publishedAt: 'desc' },
-      take: 3,
+      take: 6,
     });
   } catch (error) {
     console.error('Error fetching data from PostgreSQL, using defaults:', error);
@@ -40,7 +40,108 @@ export default async function HomePage() {
       {/* 1. Hero Section */}
       <HeroSection />
 
-      {/* 2. Empat Program Pokok YASMIN */}
+      {/* 2. Sorotan Utama: Hasil Kajian, Policy Paper, Press Rilis & Warta Berita */}
+      <section className="py-10 bg-slate-100/90 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/publikasi?category=Riset%20%26%20Studi"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-teal-600 hover:shadow-md transition-all group flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200">
+                  <FileSearch className="w-5 h-5" />
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full">
+                  Hasil Kajian
+                </span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-teal-800 transition-colors">
+                  Hasil Kajian & Riset Lapangan
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Temuan riset ketenagakerjaan migran, jalur penempatan, dan perlindungan korban TPPO.
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/publikasi?category=Kertas%20Kebijakan"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-blue-700 hover:shadow-md transition-all group flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2.5 rounded-xl bg-blue-50 text-brand-blue-900 border border-blue-200">
+                  <BookOpen className="w-5 h-5" />
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-blue-900 bg-blue-50 px-2.5 py-1 rounded-full">
+                  Policy Paper
+                </span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-brand-blue-900 transition-colors">
+                  Policy Paper & Kertas Kebijakan
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Rekomendasi kebijakan strategis dan evaluasi regulasi perlindungan pekerja migran.
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/#berita-terupdate"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 hover:shadow-md transition-all group flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <FileText className="w-5 h-5" />
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">
+                  Press Rilis
+                </span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-800 transition-colors">
+                  Press Rilis & Sikap Resmi
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Pernyataan resmi, desakan kebijakan, dan rilis pers YASMIN terhadap isu migran terkini.
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/#berita-terupdate"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-amber-600 hover:shadow-md transition-all group flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+                  <Newspaper className="w-5 h-5" />
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">
+                  Warta Berita
+                </span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-amber-800 transition-colors">
+                  Warta Berita & Kerja Advokasi
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Liputan lapangan, pemberdayaan komunitas desa, dan pembaruan penanganan kasus PMI.
+                </p>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Pusat Publikasi, Hasil Kajian & Policy Paper (Ditampilkan Menonjol di Atas) */}
+      <PublicationSection publications={publications.length > 0 ? publications : undefined} />
+
+      {/* 4. Press Rilis & Warta Berita Terkini */}
+      <ArticlesSection articles={articles.length > 0 ? articles : undefined} />
+
+      {/* 5. Empat Program Pokok YASMIN */}
       <section id="mandat-advokasi" className="scroll-mt-20 py-20 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
@@ -147,17 +248,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Pusat Berita Terupdate & Update Berita Langsung di Beranda */}
-      <ArticlesSection articles={articles.length > 0 ? articles : undefined} />
-
-      {/* 4. Peta Interaktif Sebaran Cabang */}
+      {/* 6. Peta Interaktif Sebaran Posko */}
       <InteractiveMap branches={branches.length > 0 ? branches : undefined} />
 
-      {/* 5. Layanan Pengaduan Kasus Online & Live Ticket Tracking */}
+      {/* 7. Layanan Pengaduan Kasus Online & Live Ticket Tracking */}
       <ComplaintSection branches={branches} />
-
-      {/* 6. Pusat Publikasi & Riset */}
-      <PublicationSection publications={publications.length > 0 ? publications : undefined} />
     </div>
   );
 }

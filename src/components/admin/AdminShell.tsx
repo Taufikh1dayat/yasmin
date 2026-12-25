@@ -203,17 +203,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* Main Admin Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         {/* Top Header Bar */}
-        <header className="bg-white border-b border-slate-200 py-3.5 px-6 sm:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
-              Fase 2: Sistem Admin Aktif
-            </span>
-          </div>
-
+        <header className="bg-white border-b border-slate-200 py-3.5 px-6 sm:px-8 flex items-center justify-end">
           <div className="flex items-center gap-4 text-xs">
-            <span className="text-slate-500 hidden sm:inline">
-              Database: <strong className="font-mono text-emerald-700">yasmin_portal_db</strong>
-            </span>
             <Link
               href="/"
               target="_blank"

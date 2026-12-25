@@ -58,7 +58,7 @@ Manager Program YASMIN, Nadia Nurul, menyampaikan bahwa remitansi luar negeri se
 
 Program ini didukung oleh jaringan paralegal desa yang bertugas memantau perkembangan usaha serta menyediakan konsultasi perlindungan hukum bagi aset-aset hasil remitansi keluarga pekerja migran.`,
     author: 'Divisi Pemberdayaan Komunitas YASMIN',
-    imageUrl: '/images/merchandise.jpg',
+    imageUrl: '/images/merchandise/kopi-majenang.jpg',
     dispatchNo: 'YSM/RLS/2026/09-02',
     locationTag: 'Indramayu, Jawa Barat'
   },
@@ -85,22 +85,43 @@ YASMIN terus mengingatkan kepada calon pekerja migran dan keluarganya agar senan
 export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { articles?: ArticleItem[] }) {
   const [items] = useState<ArticleItem[]>(articles.length > 0 ? articles : DEFAULT_ARTICLES);
   const [selectedArticle, setSelectedArticle] = useState<ArticleItem | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string>('Semua');
+
+  const filterTabs = [
+    { key: 'Semua', label: 'Semua' },
+    { key: 'Press Rilis', label: 'Press Rilis' },
+    { key: 'Warta Berita', label: 'Warta Berita' },
+    { key: 'Kabar Kebijakan', label: 'Kabar Kebijakan' },
+    { key: 'Advokasi Kasus', label: 'Advokasi Kasus' },
+  ];
+
+  const filteredItems = items.filter((art) => {
+    if (activeCategory === 'Semua') return true;
+    const cat = art.category.toLowerCase();
+    if (activeCategory === 'Press Rilis') {
+      return cat.includes('siaran pers') || cat.includes('press rilis') || cat.includes('rilis');
+    }
+    if (activeCategory === 'Warta Berita') {
+      return cat.includes('warta') || cat.includes('komunitas') || cat.includes('edukasi');
+    }
+    return cat.includes(activeCategory.toLowerCase());
+  });
 
   return (
     <section id="berita-terupdate" className="py-20 bg-slate-50 border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Seksi Berita Terupdate (Bersih & Profesional) */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+        {/* Header Seksi Press Rilis & Warta Berita */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-              <span>Siaran Pers & Warta Kebijakan</span>
+              <span>Press Rilis & Warta Berita</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Warta Advokasi & Berita Terkini
+              Press Rilis & Warta Berita Terkini
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Catatan perkembangan kasus, siaran pers resmi lembaga, dan liputan kerja lapangan Yayasan Studi Migran Indonesia dalam memperjuangkan kedaulatan buruh migran.
+              Siaran pers resmi lembaga, warta berita kegiatan komunitas, serta catatan perkembangan advokasi Yayasan Studi Migran Indonesia.
             </p>
           </div>
 
@@ -109,14 +130,37 @@ export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { artic
             className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs transition-colors flex items-center gap-2 self-start lg:self-auto shadow-sm"
           >
             <FileText className="w-4 h-4 text-emerald-700" />
-            <span>Lihat Semua Arsip & Publikasi</span>
+            <span>Lihat Semua Kajian & Policy Paper</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
+        {/* Filter Press Rilis & Warta Berita */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 border-b border-slate-200">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveCategory(tab.key)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                activeCategory === tab.key
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* Grid Kartu Berita Terupdate */}
+        {filteredItems.length === 0 ? (
+          <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
+            Belum ada entri untuk kategori {activeCategory}.
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {items.map((art) => (
+          {filteredItems.map((art) => (
             <article
               key={art.id}
               onClick={() => setSelectedArticle(art)}
@@ -195,6 +239,7 @@ export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { artic
             </article>
           ))}
         </div>
+        )}
 
         {/* MODAL BACA SIARAN PERS LENGKAP (Clean & Elegan Tanpa Efek Scroll Kasar) */}
         {selectedArticle && (

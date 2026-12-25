@@ -1,5 +1,7 @@
 import React from 'react';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getCurrentAdminSession } from '@/lib/auth';
 import Link from 'next/link';
 import { 
   Inbox, 
@@ -18,6 +20,11 @@ import {
 export const revalidate = 0; // Dynamic realtime data
 
 export default async function AdminDashboardPage() {
+  const session = getCurrentAdminSession();
+  if (!session) {
+    redirect('/admin/login');
+  }
+
   let totalComplaints = 0;
   let pendingCount = 0;
   let inProgressCount = 0;

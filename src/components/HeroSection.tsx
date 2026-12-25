@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { PhoneCall, FileText, ArrowRight, ShieldCheck, MapPin, Scale, AlertCircle } from 'lucide-react';
+import { PhoneCall, FileText, ArrowRight, ShieldCheck, MapPin, Newspaper } from 'lucide-react';
 import { useSiteSettings } from '@/context/SettingsContext';
 
 export default function HeroSection() {
@@ -34,51 +34,47 @@ export default function HeroSection() {
 
           {/* Penjelasan Ringkas & Humanis */}
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-normal">
-            Yayasan Studi Migran Indonesia (YASMIN) didirikan oleh sekelompok aktivis dan purna buruh migran untuk mempengaruhi perubahan kebijakan, menyelenggarakan bantuan hukum pro bono, pemberdayaan komunitas, serta penelitian situasi migrasi ketenagakerjaan.
+            Yayasan Studi Migran Indonesia (YASMIN) didirikan oleh sekelompok aktivis dan purna buruh migran untuk mempengaruhi perubahan kebijakan melalui riset dan hasil kajian, pendampingan pengaduan kasus, pemberdayaan komunitas, serta publikasi warta migrasi ketenagakerjaan.
           </p>
 
           {/* Tombol Aksi Utama */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+          <div className="flex flex-wrap items-stretch sm:items-center gap-3 pt-2">
+            <Link
+              href="/publikasi"
+              className="px-5 py-3.5 rounded-xl font-bold text-white bg-emerald-700 hover:bg-emerald-600 transition-colors flex items-center justify-center gap-2 text-sm shadow-md"
+            >
+              <FileText className="w-4 h-4" />
+              <span>Hasil Kajian & Policy Paper</span>
+            </Link>
+
+            <Link
+              href="/#berita-terupdate"
+              className="px-5 py-3.5 rounded-xl font-bold text-white bg-brand-blue-900/90 hover:bg-brand-blue-800 border border-blue-500/30 transition-colors flex items-center justify-center gap-2 text-sm shadow-md"
+            >
+              <Newspaper className="w-4 h-4 text-emerald-300" />
+              <span>Press Rilis & Warta Berita</span>
+            </Link>
+
             <Link
               href="/pengaduan"
-              className="px-6 py-3.5 rounded-xl font-bold text-white bg-emerald-700 hover:bg-emerald-600 transition-colors flex items-center justify-center gap-2 text-sm shadow-md"
+              className="px-5 py-3.5 rounded-xl font-bold text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center justify-center gap-2 text-sm"
             >
-              <span>Ajukan Pengaduan Kasus</span>
+              <span>Ajukan Pengaduan</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
               href="/#posko-wilayah"
-              className="px-6 py-3.5 rounded-xl font-bold text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center justify-center gap-2 text-sm"
+              className="px-5 py-3.5 rounded-xl font-bold text-slate-200 hover:text-white hover:bg-slate-800/60 border border-white/10 transition-colors flex items-center justify-center gap-2 text-sm"
             >
               <MapPin className="w-4 h-4 text-emerald-400" />
-              <span>Kontak 11 Posko Daerah</span>
-            </Link>
-
-            <Link
-              href="/publikasi"
-              className="px-6 py-3.5 rounded-xl font-bold text-slate-300 hover:text-white hover:bg-slate-800/50 transition-colors flex items-center justify-center gap-2 text-sm"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Laporan Riset & CATAHU</span>
+              <span>Kontak Posko Daerah</span>
             </Link>
           </div>
         </div>
 
-        {/* 3 Jalur Layanan Cepat (Layanan Nyata Lembaga) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-16 pt-8 border-t border-white/15">
-          <div className="p-5 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-white/10 flex items-start gap-3.5 shadow-lg">
-            <div className="p-2.5 rounded-xl bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 flex-shrink-0">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-white text-sm">Bantuan Hukum Pro Bono</h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Penanganan sengketa upah, penahanan dokumen, kekerasan majikan, dan pemulangan tanpa pungutan biaya.
-              </p>
-            </div>
-          </div>
-
+        {/* 2 Jalur Layanan Cepat */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-16 pt-8 border-t border-white/15">
           <div className="p-5 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-white/10 flex items-start gap-3.5 shadow-lg">
             <div className="p-2.5 rounded-xl bg-blue-900/80 border border-blue-500/40 text-blue-300 flex-shrink-0">
               <ShieldCheck className="w-5 h-5" />

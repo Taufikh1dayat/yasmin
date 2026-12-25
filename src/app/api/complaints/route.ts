@@ -15,6 +15,27 @@ function generateTicketCode() {
   return `YSM-2026-${random}`;
 }
 
+const SAFE_COMPLAINT_DOC_URL_REGEX =
+  /^\/api\/complaints\/document\?ref=(?:sb|local)(?::|%3A)(?:ktp|kk|passport|contract|arc|doc)_\d{13}_[a-f0-9-]{12}\.(?:jpg|jpeg|png|webp|gif|pdf)$/;
+
+function isSafeStoredFileUrl(url: unknown): string | null {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  // Hanya izinkan referensi dokumen terverifikasi yang dihasilkan oleh /api/complaints/upload
+  if (SAFE_COMPLAINT_DOC_URL_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
+function cleanOptionalText(val: unknown, maxLen: number): string | null {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  if (!trimmed) return null;
+  return trimmed.slice(0, maxLen);
+}
+
 export async function POST(request: Request) {
   try {
     // 1. Proteksi Ukuran Payload (Tolak payload > 1 MB sebelum parsing untuk mencegah Memory Exhaustion)
@@ -31,8 +52,8 @@ export async function POST(request: Request) {
     const rateLimit = checkRateLimit(`complaint_submit_${clientIp}`, 5, 10 * 60 * 1000);
     if (!rateLimit.allowed) {
       return NextResponse.json(
-        { 
-          error: `Terlalu banyak laporan pengaduan yang dikirim. Demi stabilitas sistem, silakan coba kembali dalam ${Math.ceil(rateLimit.resetInSeconds / 60)} menit.` 
+        {
+          error: `Terlalu banyak laporan pengaduan yang dikirim. Demi stabilitas sistem, silakan coba kembali dalam ${Math.ceil(rateLimit.resetInSeconds / 60)} menit.`,
         },
         { status: 429 }
       );
@@ -42,13 +63,28 @@ export async function POST(request: Request) {
     const {
       complainantName,
       isAnonymous,
+      reporterNik,
+      reporterAddress,
       contact,
+      reporterRelation,
+      ktpUrl,
+      kkUrl,
       email,
+      victimName,
+      victimPassportNo,
+      victimContact,
       workerLocation,
+      employerName,
+      employerContact,
+      workAddress,
+      problems,
       category,
       chronology,
       branchId,
-      website_hp, // Honeypot field (tersembunyi dari user asli, hanya diisi bot)
+      passportUrl,
+      contractUrl,
+      arcIdUrl,
+      website_hp, // Honeypot field
     } = body;
 
     // 3. Honeypot Anti-Bot: Jika bot mengisi field tersembunyi, gagalkan diam-diam tanpa membebani database
@@ -59,24 +95,40 @@ export async function POST(request: Request) {
       });
     }
 
-    if (!contact || !category || !chronology) {
+    // Normalisasi permasalahan (bisa array centang atau string tunggal)
+    const problemList: string[] = Array.isArray(problems)
+      ? problems
+          .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          .map((item) => item.trim().slice(0, 150))
+          .slice(0, 20)
+      : [];
+
+    const summaryCategory =
+      problemList.length > 0
+        ? problemList.join(', ').slice(0, 500)
+        : cleanOptionalText(category, 500);
+
+    const cleanContact = cleanOptionalText(contact, 50);
+    const cleanChronology = cleanOptionalText(chronology, 10000);
+    const cleanLocation = cleanOptionalText(workerLocation, 150);
+
+    if (!cleanContact || !summaryCategory || !cleanChronology || !cleanLocation) {
       return NextResponse.json(
-        { error: 'Kontak, kategori masalah, dan kronologi wajib diisi.' },
+        { error: 'No. kontak pelapor, negara penempatan, permasalahan yang dihadapi, dan kronologi wajib diisi.' },
         { status: 400 }
       );
     }
 
-    if (
-      contact.length > 50 || 
-      (complainantName && complainantName.length > 150) || 
-      chronology.length > 10000 ||
-      (email && email.length > 150) ||
-      (workerLocation && workerLocation.length > 150)
-    ) {
-      return NextResponse.json(
-        { error: 'Ukuran input teks melebihi batas wajar.' },
-        { status: 400 }
-      );
+    let validBranchId: string | null = null;
+    const requestedBranchId = cleanOptionalText(branchId, 100);
+    if (requestedBranchId) {
+      const existingBranch = await prisma.branch.findUnique({
+        where: { id: requestedBranchId },
+        select: { id: true },
+      });
+      if (existingBranch) {
+        validBranchId = existingBranch.id;
+      }
     }
 
     let ticketCode = generateTicketCode();
@@ -90,23 +142,40 @@ export async function POST(request: Request) {
     const complaint = await prisma.complaint.create({
       data: {
         ticketCode,
-        complainantName: isAnonymous ? 'Anonim / Terlindungi' : (complainantName || 'Anonim'),
+        complainantName: isAnonymous
+          ? 'Anonim / Terlindungi'
+          : cleanOptionalText(complainantName, 150) || 'Anonim',
         isAnonymous: Boolean(isAnonymous),
-        contact,
-        email: email || null,
-        workerLocation: workerLocation || 'Tidak disebutkan',
-        category,
-        chronology,
-        branchId: branchId || null,
+        reporterNik: cleanOptionalText(reporterNik, 32),
+        reporterAddress: cleanOptionalText(reporterAddress, 500),
+        contact: cleanContact,
+        reporterRelation: cleanOptionalText(reporterRelation, 100),
+        ktpUrl: isSafeStoredFileUrl(ktpUrl),
+        kkUrl: isSafeStoredFileUrl(kkUrl),
+        email: cleanOptionalText(email, 150),
+        victimName: cleanOptionalText(victimName, 150),
+        victimPassportNo: cleanOptionalText(victimPassportNo, 60),
+        victimContact: cleanOptionalText(victimContact, 50),
+        workerLocation: cleanLocation,
+        employerName: cleanOptionalText(employerName, 150),
+        employerContact: cleanOptionalText(employerContact, 50),
+        workAddress: cleanOptionalText(workAddress, 500),
+        category: summaryCategory,
+        problems: problemList.length > 0 ? JSON.stringify(problemList) : null,
+        chronology: cleanChronology,
+        passportUrl: isSafeStoredFileUrl(passportUrl),
+        contractUrl: isSafeStoredFileUrl(contractUrl),
+        arcIdUrl: isSafeStoredFileUrl(arcIdUrl),
+        branchId: validBranchId,
         status: 'MENUNGGU_VERIFIKASI',
-        adminNotes: 'Laporan Anda telah berhasil diterima di sistem pengaduan YASMIN. Tim advokasi kami akan segera menelaah berkas dalam 1x24 jam kerja.',
+        adminNotes:
+          'Laporan Anda telah berhasil diterima di sistem pengaduan YASMIN. Tim advokasi kami akan segera menelaah berkas dalam 1x24 jam kerja.',
       },
     });
 
     return NextResponse.json({
       success: true,
       ticketCode: complaint.ticketCode,
-      complaint,
     });
   } catch (error) {
     console.error('Error creating complaint:', error);
@@ -142,7 +211,18 @@ export async function GET(request: Request) {
 
       const complaint = await prisma.complaint.findUnique({
         where: { ticketCode: cleanTicket },
-        include: {
+        select: {
+          ticketCode: true,
+          complainantName: true,
+          isAnonymous: true,
+          contact: true,
+          workerLocation: true,
+          category: true,
+          problems: true,
+          status: true,
+          adminNotes: true,
+          createdAt: true,
+          updatedAt: true,
           branch: {
             select: {
               name: true,
@@ -158,13 +238,20 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Tiket pengaduan tidak ditemukan. Mohon periksa kembali kode tiket Anda.' }, { status: 404 });
       }
 
-      // Mask nomor kontak demi privasi pelapor publik
-      const maskedContact = complaint.contact.length > 5 
+      // Mask nomor kontak dan nama pelapor demi privasi data pribadi (UU PDP)
+      const maskedContact = complaint.contact.length > 5
         ? complaint.contact.substring(0, 4) + '****' + complaint.contact.substring(complaint.contact.length - 2)
         : '****';
 
+      const maskedName = complaint.isAnonymous
+        ? 'Anonim / Terlindungi'
+        : complaint.complainantName.length > 2
+          ? complaint.complainantName.substring(0, 2) + '***'
+          : '***';
+
       return NextResponse.json({
         ...complaint,
+        complainantName: maskedName,
         contact: maskedContact,
       });
     }
@@ -189,6 +276,8 @@ export async function GET(request: Request) {
       where.OR = [
         { ticketCode: { contains: search, mode: 'insensitive' } },
         { complainantName: { contains: search, mode: 'insensitive' } },
+        { victimName: { contains: search, mode: 'insensitive' } },
+        { reporterNik: { contains: search, mode: 'insensitive' } },
         { workerLocation: { contains: search, mode: 'insensitive' } },
         { category: { contains: search, mode: 'insensitive' } },
       ];

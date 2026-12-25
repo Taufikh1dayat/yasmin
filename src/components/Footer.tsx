@@ -33,7 +33,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-2 text-xs text-emerald-400 bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700">
               <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-              <span>Pendampingan Hukum Bebas Biaya (Pro Bono)</span>
+              <span>Advokasi Kebijakan & Pelindungan PMI</span>
             </div>
           </div>
 
@@ -117,7 +117,7 @@ export default function Footer() {
               <li>
                 <Link href="/#posko-wilayah" className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  Direktori 11 Helpdesk Daerah
+                  Direktori Posko Wilayah Daerah
                 </Link>
               </li>
             </ul>
