@@ -7,80 +7,13 @@ import {
   ArrowRight, 
   X,
   FileText,
-  Building2,
-  Share2
+  ExternalLink
 } from 'lucide-react';
 import Link from 'next/link';
+import { DEFAULT_ARTICLES, getArticlePath, type ArticleItem } from '@/lib/defaultArticles';
+import ShareArticleBar from '@/components/ShareArticleBar';
 
-export interface ArticleItem {
-  id: string;
-  title: string;
-  category: string;
-  publishedAt: string;
-  excerpt: string;
-  content?: string;
-  author: string;
-  imageUrl?: string;
-  dispatchNo?: string;
-  locationTag?: string;
-}
-
-const DEFAULT_ARTICLES: ArticleItem[] = [
-  {
-    id: 'art-1',
-    title: 'YASMIN Desak Pemerintah Perketat Pengawasan Klausul Kontrak Mandiri Sektor Perikanan',
-    category: 'Kabar Kebijakan',
-    publishedAt: '2026-09-15',
-    excerpt: 'Tingginya angka sengketa gaji tak dibayar pada ABK migran membutuhkan harmonisasi regulasi izin penempatan dan asuransi jaminan sosial internasional.',
-    content: `CILACAP – Yayasan Studi Migran Indonesia (YASMIN) secara resmi melayangkan nota rekomendasi kebijakan kepada kementerian terkait menyusul berulangnya kasus penelantaran anak buah kapal (ABK) asal Indonesia di perairan internasional.
-
-Direktur YASMIN, Retno Dewi, menegaskan bahwa celah hukum pada skema kontrak kerja mandiri (direct hiring) kerap dimanfaatkan oleh agensi perekrut nakal untuk melepaskan tanggung jawab perlindungan hukum saat sengketa upah dan kecelakaan kerja terjadi di laut lepas.
-
-"Kami menemukan puluhan berkas kontrak yang tidak mencantumkan klausul asuransi kecelakaan kerja internasional sesuai standar ILO C-188. Tanpa perlindungan terpadu sejak pra-pemberangkatan, ABK migran kita terus berada pada posisi tawar yang rentan," ujar Retno dalam keterangan pers di Sekretariat Nasional YASMIN, Majenang, Cilacap.
-
-YASMIN mendesak dibentuknya gugus tugas bersama antara Kementerian Ketenagakerjaan dan Kementerian Kelautan dan Perikanan guna memastikan setiap sertifikasi perjanjian kerja laut melewati audit hukum yang ketat sebelum izin berlayar diterbitkan.`,
-    author: 'Redaksi Kebijakan YASMIN',
-    imageUrl: '/images/imigran.jpg',
-    dispatchNo: 'YSM/RLS/2026/09-01',
-    locationTag: 'Cilacap, Jawa Tengah'
-  },
-  {
-    id: 'art-2',
-    title: 'Pemberdayaan Purna PMI: Pelatihan Kewirausahaan & Literasi Keuangan Desa Berbasis Komunitas',
-    category: 'Kabar Komunitas',
-    publishedAt: '2026-09-11',
-    excerpt: 'Mendorong kemandirian ekonomi keluarga buruh migran agar remitansi yang dihasilkan mampu dikelola menjadi unit usaha produktif berkelanjutan.',
-    content: `INDRAMAYU – Divisi Pemberdayaan Komunitas YASMIN menyelenggarakan lokakarya literasi keuangan dan perintisan usaha mikro bagi 45 mantan pekerja migran perempuan di wilayah sentra migrasi Jawa Barat.
-
-Manager Program YASMIN, Nadia Nurul, menyampaikan bahwa remitansi luar negeri seringkali habis untuk kebutuhan konsumtif dalam waktu singkat jika tidak diimbangi dengan pendampingan pengelolaan arus kas keluarga dan pelatihan keterampilan berusaha di kampung halaman.
-
-"Tujuan utama program pemberdayaan ini adalah memastikan para purna migran tidak terpaksa kembali bermigrasi non-prosedural karena jeratan utang atau kegagalan usaha di desa. Kami mendampingi pembentukan koperasi simpan pinjam dan kelompok usaha olahan pangan berbasis potensi lokal," jelas Nadia.
-
-Program ini didukung oleh jaringan paralegal desa yang bertugas memantau perkembangan usaha serta menyediakan konsultasi perlindungan hukum bagi aset-aset hasil remitansi keluarga pekerja migran.`,
-    author: 'Divisi Pemberdayaan Komunitas YASMIN',
-    imageUrl: '/images/merchandise/kopi-majenang.jpg',
-    dispatchNo: 'YSM/RLS/2026/09-02',
-    locationTag: 'Indramayu, Jawa Barat'
-  },
-  {
-    id: 'art-3',
-    title: 'Posko Bantuan Hukum YASMIN Dampingi Pemulangan & Tuntutan Hak 8 PMI dari Malaysia',
-    category: 'Advokasi Kasus',
-    publishedAt: '2026-09-06',
-    excerpt: 'Setelah 7 bulan penahanan paspor oleh majikan di Selangor, tim advokasi hukum berhasil memfasilitasi repatriasi dan pelunasan seluruh tunggakan upah.',
-    content: `JAKARTA – Tim Advokasi Lembaga Bantuan Hukum YASMIN berhasil mengawal pemulangan delapan pekerja migran sektor domestik asal Jawa Timur dan Nusa Tenggara Barat yang sempat tertahan dokumennya di wilayah Selangor, Malaysia.
-
-Manager Advokasi YASMIN, Vicky, memaparkan bahwa pendampingan dilakukan secara maraton melalui koordinasi lintas batas dengan KBRI Kuala Lumpur dan jejaring serikat buruh migran setempat pasca keluarga korban melapor melalui saluran siaga pengaduan online YASMIN.
-
-"Selain memastikan dokumen SPLP (Surat Perjalanan Laksana Paspor) diterbitkan dan kepulangan aman tiba di tanah air, tim kuasa hukum YASMIN juga berhasil menuntut pemenuhan hak upah tertunggak senilai total RM 64.000 dari pihak majikan," tegas Vicky di Terminal 3 Bandara Soekarno-Hatta.
-
-YASMIN terus mengingatkan kepada calon pekerja migran dan keluarganya agar senantiasa mendokumentasikan salinan perjanjian penempatan dan kontrak kerja resmi guna memudahkan proses advokasi jika terjadi pelanggaran hak ketenagakerjaan di negara tujuan.`,
-    author: 'Tim Advokasi Hukum YASMIN',
-    imageUrl: '/images/imigran.jpg',
-    dispatchNo: 'YSM/RLS/2026/09-03',
-    locationTag: 'Jakarta & Selangor'
-  }
-];
+export type { ArticleItem };
 
 export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { articles?: ArticleItem[] }) {
   const [items] = useState<ArticleItem[]>(articles.length > 0 ? articles : DEFAULT_ARTICLES);
@@ -219,22 +152,32 @@ export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { artic
                 </p>
               </div>
 
-              {/* Footer Penulis & Aksi Membaca */}
-              <div className="p-5 pt-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-500 font-medium truncate max-w-[170px]">
+              {/* Footer Penulis & Aksi Membaca + Bagikan */}
+              <div className="p-5 pt-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2 text-xs">
+                <span className="text-[11px] text-slate-500 font-medium truncate max-w-[130px]">
                   {art.author}
                 </span>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedArticle(art);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-900 ml-1"
-                >
-                  <span>Baca</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <ShareArticleBar
+                    title={art.title}
+                    excerpt={art.excerpt}
+                    path={getArticlePath(art)}
+                    variant="compact"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedArticle(art);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-900 ml-1"
+                  >
+                    <span>Baca</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </article>
           ))}
@@ -327,17 +270,30 @@ export default function ArticlesSection({ articles = DEFAULT_ARTICLES }: { artic
                 </div>
               </div>
 
-              {/* Footer Modal - Tetap di Bawah (Fixed) */}
-              <div className="p-4 sm:px-8 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between text-xs flex-shrink-0 rounded-b-3xl">
-                <span className="text-slate-500 font-medium">
-                  Yayasan Studi Migran Indonesia (YASMIN) • Rilis Advokasi Resmi
-                </span>
-                <button
-                  onClick={() => setSelectedArticle(null)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition-colors shadow-sm"
-                >
-                  Tutup Rilis
-                </button>
+              {/* Footer Modal - Bagikan & Tutup */}
+              <div className="p-4 sm:px-8 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs flex-shrink-0 rounded-b-3xl">
+                <ShareArticleBar
+                  title={selectedArticle.title}
+                  excerpt={selectedArticle.excerpt}
+                  path={getArticlePath(selectedArticle)}
+                  variant="full"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <Link
+                    href={getArticlePath(selectedArticle)}
+                    className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <span>Buka Halaman</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(null)}
+                    className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition-colors shadow-sm"
+                  >
+                    Tutup Rilis
+                  </button>
+                </div>
               </div>
             </div>
           </div>

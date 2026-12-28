@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     }
 
     // Create new article
-    let baseSlug = slugify(title);
+    const baseSlug = slugify(title) || `berita-${Date.now()}`;
     let finalSlug = baseSlug;
     let counter = 1;
     while (await prisma.article.findUnique({ where: { slug: finalSlug } })) {

@@ -16,6 +16,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import Link from 'next/link';
+import ShareArticleBar from '@/components/ShareArticleBar';
+import { getArticlePath } from '@/lib/defaultArticles';
 
 interface Article {
   id: string;
@@ -337,6 +339,20 @@ export default function AdminBeritaPage() {
                     </td>
                     <td className="px-5 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <ShareArticleBar
+                          title={art.title}
+                          excerpt={art.excerpt}
+                          path={getArticlePath(art)}
+                          variant="compact"
+                        />
+                        <Link
+                          href={getArticlePath(art)}
+                          target="_blank"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                          title="Buka Halaman Berita"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </Link>
                         <button
                           onClick={() => handleOpenEdit(art)}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors"
